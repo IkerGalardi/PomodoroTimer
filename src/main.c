@@ -78,6 +78,7 @@ int main(int argc, char **argv)
     InitWindow(CONFIG_SCREEN_WIDTH, CONFIG_SCREEN_HEIGHT, "Pomodoro Timer");
     SetTargetFPS(60);
 
+    bool is_muted = false;
     bool is_resting = CONFIG_START_RESTING;
     ssize_t minute_count = CONFIG_WORK_MINUTES;
     ssize_t seconds_count = 0;
@@ -174,9 +175,25 @@ int main(int argc, char **argv)
             paused = true;
         }
 
+        Rectangle mute_button_pos = (Rectangle){24*2 + 24, 24, 24*2, 24*2};
+        if (is_muted) {
+            if (GuiButton(mute_button_pos, GuiIconText(ICON_AUDIO, ""))) {
+                PlaySound(noise_sound);
+                is_muted = false;
+            }
+            DrawLine(mute_button_pos.x, mute_button_pos.y,
+                     mute_button_pos.x + 24*2, mute_button_pos.y + 24*2,
+                     RED);
+        } else {
+            if (GuiButton(mute_button_pos, GuiIconText(ICON_AUDIO, ""))) {
+                StopSound(noise_sound);
+                is_muted = true;
+            }
+        }
+
         EndDrawing();
 
-        if (!IsSoundPlaying(noise_sound) && paused == false) {
+        if (!IsSoundPlaying(noise_sound) && paused == false && is_muted == false) {
             PlaySound(noise_sound);
         }
     }
