@@ -96,7 +96,9 @@ int main(int argc, char **argv)
         if (IsKeyPressed(KEY_SPACE)) {
             if (paused == true) {
                 paused = false;
-                PlaySound(noise_sound);
+                if (is_muted == false) {
+                    PlaySound(noise_sound);
+                }
             } else {
                 paused = true;
                 StopSound(noise_sound);
