@@ -149,7 +149,7 @@ int main(int argc, char **argv)
         }
 
         char line_buffer[64] = {0};
-        snprintf(line_buffer, 63, "%zu:%zu", minute_count, seconds_count);
+        snprintf(line_buffer, 63, "%02zu:%02zu", minute_count, seconds_count);
         float timer_text_y = (CONFIG_SCREEN_HEIGHT - CONFIG_TIMER_TEXT_SIZE) / 2.0f;
         draw_centered_text(line_buffer, timer_text_y, CONFIG_TIMER_TEXT_SIZE);
 
