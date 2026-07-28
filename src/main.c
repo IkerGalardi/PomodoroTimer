@@ -163,6 +163,17 @@ int main(int argc, char **argv)
         }
         draw_centered_text(state_text, 160, CONFIG_STATE_TEXT_SIZE);
 
+        if (GuiButton((Rectangle){24, 24, 24*2, 24*2}, GuiIconText(ICON_RESTART, ""))) {
+            is_resting = CONFIG_START_RESTING;
+            minute_count = CONFIG_WORK_MINUTES;
+            seconds_count = 0;
+            if (is_resting == true) {
+                minute_count = CONFIG_REST_MINUTES;
+            }
+
+            paused = true;
+        }
+
         EndDrawing();
 
         if (!IsSoundPlaying(noise_sound) && paused == false) {
