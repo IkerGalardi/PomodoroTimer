@@ -27,7 +27,7 @@ float calculate_time_percentage(bool is_resting, ssize_t minute_count, ssize_t s
 void draw_centered_text(char *text, size_t y, size_t font_size)
 {
     int text_size = MeasureText(text, font_size);
-    float x = (CONFIG_SCREEN_WIDTH - text_size) / 2.0f;
+    float x = (GetScreenWidth() - text_size) / 2.0f;
     DrawText(text,
              x, y,
              font_size,
@@ -75,7 +75,9 @@ int main(int argc, char **argv)
         exit(EXIT_FAILURE);
     }
 
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(CONFIG_SCREEN_WIDTH, CONFIG_SCREEN_HEIGHT, "Pomodoro Timer");
+    SetWindowMinSize(CONFIG_SCREEN_WIDTH, CONFIG_SCREEN_HEIGHT);
     SetTargetFPS(60);
 
     bool is_muted = false;
@@ -157,7 +159,7 @@ int main(int argc, char **argv)
                                                              minute_count,
                                                              seconds_count);
         DrawRectangle(0, CONFIG_SCREEN_HEIGHT - 160,
-                      CONFIG_SCREEN_WIDTH * percentage_elapsed, 20,
+                      GetScreenWidth() * percentage_elapsed, 20,
                       CONFIG_TEXT_COLOR);
 
         char *state_text = "WORK";
