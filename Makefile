@@ -1,7 +1,7 @@
-OBJ=build/main.o build/raygui.o
-DEP=build/main.d build/raygui.d
+OBJ=build/main.o build/raygui.o build/ini.o
+DEP=build/main.d build/raygui.d build/ini.d
 
-CFLAGS=-Wall -Wextra -Ivendor/raylib/src -Ivendor/raygui/ -MMD -O2
+CFLAGS=-Wall -Wextra -Ivendor/raylib/src -Ivendor/raygui/ -Ivendor/inih -MMD -O2
 LDFLAGS=-Lbuild/ -lraylib -framework Cocoa -framework OpenGL -framework IOKit
 
 all: PomodoroTimer
@@ -10,6 +10,9 @@ PomodoroTimer: $(OBJ) build/libraylib.a
 	$(CC) $(LDFLAGS) -o $@ $(OBJ)
 
 build/%.o: src/%.c
+	$(CC) -c $(CFLAGS) -o $@ $<
+
+build/ini.o: vendor/inih/ini.c
 	$(CC) -c $(CFLAGS) -o $@ $<
 
 build/%.o: vendor/raygui/%.c
