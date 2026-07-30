@@ -45,6 +45,25 @@ The windows platform support is not planned, as I dont have any windows machine 
 order to properly support and test the application, although PR related to the platform are
 welcomed.
 
+## Building on MacOS
+
+Simply calling `make` will create the executable. Then by executing `make run` you can test the
+application.
+
+If you want to install it, simply execute `make install_macos`, and it will be
+installed on ~/Applications/PomodoroTimer. Making it usable for your user.
+
+## Building on Linux systems
+
+You will need X11 related libraries. On debian based systems you can install them with the next
+command:
+
+```bash
+sudo apt install -y libx11-dev libxrandr-dev libxcursor-dev libxinerama-dev libxi-dev
+```
+
+After that, simply calling `make` will compile the executable.
+
 ## Contributing
 
 If you want to add any feature or fix any bug simply fork the repository and create a pull request
