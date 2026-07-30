@@ -45,4 +45,5 @@ install_macos: PomodoroTimer icon.icns
 	cp PomodoroTimer $(HOME)/Applications/PomodoroTimer.app/Contents/MacOS
 	cp res/ring.mp3 $(HOME)/Applications/PomodoroTimer.app/Contents/Resources
 	cp res/noise.mp3 $(HOME)/Applications/PomodoroTimer.app/Contents/Resources
+	cp res/config.ini $(HOME)/Applications/PomodoroTimer.app/Contents/Resources
 	cp icon.icns $(HOME)/Applications/PomodoroTimer.app/Contents/Resources

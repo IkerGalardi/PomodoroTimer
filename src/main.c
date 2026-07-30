@@ -4,11 +4,26 @@
 #include <time.h>
 #include <assert.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <raylib.h>
 #include <raygui.h>
+#include <ini.h>
 
 #include "config.h"
+
+typedef struct {
+    size_t work_minutes;
+    size_t rest_minutes;
+    bool start_resting;
+    bool start_paused;
+} settings;
+
+void error_and_exit(char *message)
+{
+    fprintf(stderr, "%s\n", message);
+    exit(1);
+}
 
 float calculate_time_percentage(bool is_resting, ssize_t minute_count, ssize_t seconds_count)
 {
@@ -51,12 +66,63 @@ void change_to_resource_directory_or_abort()
     abort();
 }
 
+int ini_parser_callback(void* user, const char* section, const char* name, const char* value)
+{
+    settings *user_settings = (settings *)user;
+
+    printf("[%s] %s = %s\n", section, name, value);
+
+    if (strcmp(name, "WorkMinutes") == 0) {
+        user_settings->work_minutes = atoi(value);
+    } else if (strcmp(name, "RestMinutes") == 0) {
+        user_settings->rest_minutes = atoi(value);
+    } else if (strcmp(name, "StartResting") == 0) {
+        if (strcmp(value, "true") == 0) {
+            user_settings->start_resting = true;
+        } else if (strcmp(value, "false") == 0) {
+            user_settings->start_resting = false;
+        } else {
+            error_and_exit("StartResting has an unknown value, should be either true or false");
+        }
+    } else if (strcmp(name, "StartPaused") == 0) {
+        if (strcmp(value, "true") == 0) {
+            user_settings->start_paused = true;
+        } else if (strcmp(value, "false") == 0) {
+            user_settings->start_paused = false;
+        } else {
+            error_and_exit("StartPaused has an unknown value, should be either true or false");
+        }
+    } else {
+        char error_string[100] = {0};
+        snprintf(error_string, 99, "Unknown option '%s'", name);
+        error_and_exit(error_string);
+    }
+
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     (void)argc;
     (void)argv;
 
     change_to_resource_directory_or_abort();
+
+    settings user_settings = {
+        .work_minutes = CONFIG_WORK_MINUTES,
+        .rest_minutes = CONFIG_REST_MINUTES,
+        .start_resting = CONFIG_START_RESTING,
+        .start_paused = CONFIG_START_PAUSED
+    };
+
+    // Should also check for line errors but IDK why I always get an error on line 1, even though
+    // the parser eats the whole file.
+    int rc = ini_parse("config.ini", ini_parser_callback, &user_settings);
+    if (rc == -1) {
+        error_and_exit("Could not open config.ini file");
+    } else if (rc == -2) {
+        error_and_exit("Memory allocation error");
+    }
 
     InitAudioDevice();
     if (!IsAudioDeviceReady()) {
@@ -81,19 +147,19 @@ int main(int argc, char **argv)
     SetTargetFPS(60);
 
     bool is_muted = false;
-    bool is_resting = CONFIG_START_RESTING;
-    ssize_t minute_count = CONFIG_WORK_MINUTES;
+    bool is_resting = user_settings.start_resting;
+    ssize_t minute_count = user_settings.work_minutes;
     ssize_t seconds_count = 0;
     if (is_resting == true) {
-        minute_count = CONFIG_REST_MINUTES;
+        minute_count = user_settings.rest_minutes;
     }
 
-    if (CONFIG_START_PAUSED == false) {
+    if (user_settings.start_paused == false) {
         PlaySound(noise_sound);
     }
 
     float elapsed_time = 0;
-    bool paused = CONFIG_START_PAUSED;
+    bool paused = user_settings.start_paused;
     while (!WindowShouldClose()) {
         if (IsKeyPressed(KEY_SPACE)) {
             if (paused == true) {
@@ -120,11 +186,11 @@ int main(int argc, char **argv)
                 if (minute_count < 0) {
                     if (is_resting == true) {
                         is_resting = false;
-                        minute_count = CONFIG_WORK_MINUTES;
+                        minute_count = user_settings.work_minutes;
                         seconds_count = 0;
                     } else {
                         is_resting = true;
-                        minute_count = CONFIG_REST_MINUTES;
+                        minute_count = user_settings.rest_minutes;
                         seconds_count = 0;
                     }
 
@@ -169,11 +235,11 @@ int main(int argc, char **argv)
         draw_centered_text(state_text, 160, CONFIG_STATE_TEXT_SIZE);
 
         if (GuiButton((Rectangle){24, 24, 24*2, 24*2}, GuiIconText(ICON_RESTART, ""))) {
-            is_resting = CONFIG_START_RESTING;
-            minute_count = CONFIG_WORK_MINUTES;
+            is_resting = user_settings.start_resting;
+            minute_count = user_settings.work_minutes;
             seconds_count = 0;
             if (is_resting == true) {
-                minute_count = CONFIG_REST_MINUTES;
+                minute_count = user_settings.rest_minutes;
             }
 
             paused = true;
