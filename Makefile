@@ -1,4 +1,4 @@
-OBJ=build/main.o build/raygui.o build/ini.o
+OBJ=build/main.o build/raygui.o build/ini.o build/spscqueue.o build/profiler.o
 DEP=build/main.d build/raygui.d build/ini.d
 
 
