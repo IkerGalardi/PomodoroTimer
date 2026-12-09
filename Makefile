@@ -2,8 +2,8 @@ OBJ=build/main.o build/raygui.o build/ini.o
 DEP=build/main.d build/raygui.d build/ini.d
 
 
-CFLAGS=-Wall -Wextra -Ivendor/raylib/src -Ivendor/raygui/ -Ivendor/inih -MMD -O2
-LDFLAGS=-Lbuild/ -lraylib
+CFLAGS=-Wall -Wextra -Ivendor/raylib/src -Ivendor/raygui/ -Ivendor/inih -MMD -O2 -finstrument-functions -ggdb
+LDFLAGS=-Lbuild/ -lraylib -ggdb
 
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Linux)
